@@ -1,11 +1,13 @@
 /* VAPR 지도 계산부: 표고 격자 복원, 가시선, 경로별 연결 상태.
    조건은 논문 부록과 표 3 그대로 (가시선 표본 간격 90 m, 유효 지구 반경 8,500 km, 장애물 허용 20 m,
-   단말 안테나 2 m, 지상 중계기 안테나 15 m·통달 25 km, UAV 해발 1,500 m·통달 40 km, 슬롯 30초). */
+   단말 안테나 2 m, 지상 중계기 안테나 15 m·통달 25 km, UAV 해발 1,500 m·통달 40 km, 슬롯 30초).
+   계획용 수요 모형: 효용 표본 간격 5분, 앞 지점 17.5분, 요청 반경은 계획 위치와 앞 지점 1.5 km, 목표 2 km. */
 (function(root){
 'use strict';
 const D=root.VAPR_MAP;
 const P={step:90,RE:8.5e6,tol:20,hNode:2,hRelay:15,rngG:25000,rngU:40000,uavAlt:1500,
- slot:30,tmin:600,H:3600,replan:300,dwell:5400,uavOn:3600,uavOff:5400,speed:{veh:15/3.6,foot:4/3.6}};
+ slot:30,tmin:600,H:3600,replan:300,dwell:5400,uavOn:3600,uavOff:5400,speed:{veh:15/3.6,foot:4/3.6},
+ sample:300,ahead:1050,rHere:1500,rGoal:2000};
 const W=D.w,H=D.h,PX=D.px,X0=D.x0,Y0=D.y0;
 const bytes=b64=>{const s=atob(b64),o=new Uint8Array(s.length);for(let i=0;i<s.length;i++)o[i]=s.charCodeAt(i);return o};
 

@@ -9,7 +9,7 @@ const $=id=>document.getElementById(id);
 const cv=$('mapc'),ctx=cv.getContext('2d'),handle=$('nodeh');
 const COL={plan:'#1c568a',alt:'#437d73',off:'#6a727c',area:'#77847b',relay:'#985625',uav:'#774990',label:'#22354a',ok:'#008940',down:'#b3283a'};
 const NAME={plan:'계획 경로',altN:'대안 경로(북)',altS:'대안 경로(남)',off:'미계획 이탈'};
-const st={k:24,mode:'veh',act:'plan',rel:-1,view:false,play:false};
+const st={k:24,mode:'veh',act:'plan',rel:-1,view:false,dem:true,play:false};
 let SP,SA,cw=0,ch=0,dpr=1,font='',cur=null;
 
 /* ---------- 표기 ---------- */
@@ -43,6 +43,27 @@ const views=()=>{if(!vG){const g=G.viewG(),u=G.viewU();vG=mkView(g,[0,137,64],88
 const mx=x=>(x-X0)/(W*PX)*cw,my=y=>(Y0-y)/(H*PX)*ch;
 const ux=px=>X0+px/cw*W*PX,uy=py=>Y0-py/ch*H*PX;
 
+/* ---------- 계획의 예상 요청 범위 ---------- */
+/* 계획용 수요 모형(논문 부록): 지도 타일·영상·정보 보고·센서 자료 요청의 중심은 계획 위치(확률 0.6, 반경 1.5 km),
+   그 17.5분 앞 지점(0.3, 1.5 km), 목표(0.1, 2 km). 대상 단절을 5분 간격으로 표본화한 원들의 합집합을 그림.
+   대상 단절은 지금 들어와 있는 10분 이상 예측 단절, 없으면 계획이 겨냥하는 다음 단절 */
+const DEM={here:'rgba(244,176,0,.6)',far:'rgba(244,176,0,.3)',edge:'rgba(120,80,0,.85)'};
+let demC=null,demKey='';
+const demTarget=k=>k>=SP.K?null:(SP.out.find(o=>o.long&&o.a<=k&&k<o.b)||G.target(SP,k));
+function demDiscs(g){const here=[],far=[],goal=D.planned[D.planned.length-1];
+ for(let t=g.a*P.slot;t<g.b*P.slot;t+=P.sample){here.push(G.at(SP.rt,t*SP.v).concat(P.rHere));far.push(G.at(SP.rt,(t+P.ahead)*SP.v).concat(P.rHere))}
+ far.push([goal[0],goal[1],P.rGoal]);return {here,far}}
+function demLayer(g){const key=[g.a,g.b,st.mode,cv.width,cv.height].join();if(key===demKey)return demC;demKey=key;
+ const mk=()=>{const c=document.createElement('canvas');c.width=cv.width;c.height=cv.height;const q=c.getContext('2d');q.setTransform(dpr,0,0,dpr,0,0);return [c,q]};
+ const fill=(q,list,d)=>{q.beginPath();for(const [x,y,r] of list){const X=mx(x),Y=my(y),rr=Math.max(0,r/(W*PX)*cw-d);q.moveTo(X+rr,Y);q.arc(X,Y,rr,0,7)}q.fill()};
+ const {here,far}=demDiscs(g),all=here.concat(far),[c,q]=mk(),[e,p]=mk();
+ q.fillStyle=DEM.far;fill(q,all,0);
+ q.globalCompositeOperation='destination-out';q.fillStyle='#000';fill(q,here,0);
+ q.globalCompositeOperation='source-over';q.fillStyle=DEM.here;fill(q,here,0);
+ p.fillStyle=DEM.edge;fill(p,all,0);p.globalCompositeOperation='destination-out';p.fillStyle='#000';fill(p,all,1.3);
+ q.setTransform(1,0,0,1,0,0);q.drawImage(e,0,0);
+ return demC=c}
+
 /* ---------- 현재 상태 계산 ---------- */
 function now(){const k=st.k,sA=Math.min(SA.rt.len,k*P.slot*SA.v),p=G.at(SA.rt,sA),z=G.elev(p[0],p[1]),look=G.look(p[0],p[1]),on=G.uavOn(k*P.slot);
  const up=look.map((o,i)=>o.ok&&(!REL[i].uav||on));
@@ -75,6 +96,7 @@ function draw(){const c=cur||now(),u=Math.max(.8,Math.min(1.25,cw/560)),dev=st.a
  ctx.setTransform(dpr,0,0,dpr,0,0);ctx.clearRect(0,0,cw,ch);ctx.imageSmoothingEnabled=true;ctx.imageSmoothingQuality='high';
  ctx.drawImage(ter,0,0,cw,ch);
  if(st.view){views();ctx.drawImage(vG,0,0,cw,ch);if(c.on)ctx.drawImage(vU,0,0,cw,ch)}
+ if(st.dem){const g=demTarget(c.k);if(g)ctx.drawImage(demLayer(g),0,0,cw,ch)}
  line(D.area,COL.area,1);
  line(D.off,COL.off,(st.act==='off'?2.6:1.7)*u,[2*u,3.2*u]);
  line(D.alts[0],COL.alt,(st.act==='altN'?2.8:2)*u,[7*u,4*u]);line(D.alts[1],COL.alt,(st.act==='altS'?2.8:2)*u,[7*u,4*u]);
@@ -123,6 +145,7 @@ function status(){const c=cur,k=c.k;
  else if(!SP.link[k]){const o=SP.out.find(q=>q.a<=k&&k<q.b);t=o.long?`예측 단절 구간 ${hm(o.a)}–${hm(o.b)} 안. 캐시의 유효한 자료로만 응답`:`10분 미만의 예측 단절 ${hm(o.a)}–${hm(o.b)}. 사전 배치 대상 아님`}
  else{const g=G.target(SP,k);t=g?`${hm(g.a)} 시작, ${dur(g.b-g.a)} 지속 (${dur(g.a-k)} 뒤). 그 전 예측 연결 슬롯 ${g.up}개, 전송 예산 ${mb(g.up*210)}(56 kbps)·${mb(g.up*1920)}(512 kbps)`:'60분 안에 시작하는 10분 이상 예측 단절 없음'}
  $('m-next').textContent=t;
+ if(st.dem){const g=demTarget(k),e=$('dtg');if(e)e.textContent=g?`표시 대상: ${hm(g.a)}–${hm(g.b)} 예측 단절`:'지금은 계획 대상인 예측 단절이 없어 표시할 범위 없음'}
  $('mtv').textContent=`${hm(k)} / ${hm(SA.K)}`;const sl=$('mt');sl.value=k;sl.setAttribute('aria-valuetext','출발 후 '+hm(k))}
 
 /* ---------- 단면 ---------- */
@@ -191,9 +214,15 @@ const seg=(id,key,fn)=>{const el=$(id);el.addEventListener('click',e=>{const b=e
 const setM=seg('mmode','m',v=>{const fr=st.k/SA.K;st.mode=v;setM(v);SA=G.series(st.act,v);st.k=Math.round(fr*SA.K);refresh()});
 const setA=seg('mact','a',v=>{st.act=v;setA(v);refresh()});
 const setR=seg('mrel','r',v=>{st.rel=+v;tick()});
-const vleg=$('vleg');
-$('mview').addEventListener('change',e=>{st.view=e.target.checked;draw();vleg.hidden=!st.view;
- if(st.view&&vShare&&!vleg.firstChild)vleg.innerHTML=`<span><i style="background:rgba(0,137,64,.5)"></i>지상 중계기가 보이는 곳 (지역의 ${vShare[0].toFixed(1)}%)</span><span><i style="background:rgba(119,73,144,.48)"></i>UAV만 보이는 곳 (${vShare[1].toFixed(1)}%, 체공 중에만 표시)</span>`});
+const vleg=$('vleg'),dleg=$('dleg');
+function setView(v){st.view=v;vleg.hidden=!v;
+ if(v){views();if(!vleg.firstChild)vleg.innerHTML=`<span><i style="background:rgba(0,137,64,.5)"></i>지상 중계기가 보이는 곳 (지역의 ${vShare[0].toFixed(1)}%)</span><span><i style="background:rgba(119,73,144,.48)"></i>UAV만 보이는 곳 (${vShare[1].toFixed(1)}%, 체공 중에만 표시)</span>`}
+ if(SP)draw()}
+function setDem(v){st.dem=v;dleg.hidden=!v;
+ if(v&&!dleg.firstChild)dleg.innerHTML=`<span><i style="background:${DEM.here}"></i>단절 중 계획 위치 주변 1.5 km (지도·영상·정보·센서 요청의 60%)</span><span><i style="background:${DEM.far}"></i>그 17.5분 앞 지점 주변 1.5 km (30%)와 목표 주변 2 km (10%)</span><span id="dtg"></span>`;
+ if(SP){draw();status()}}
+$('mview').addEventListener('change',e=>setView(e.target.checked));
+$('mdem').addEventListener('change',e=>setDem(e.target.checked));
 $('mt').addEventListener('input',e=>{stop();setK(+e.target.value)});
 let raf=0,last=0,acc=0;const pb=$('mplay');
 function stop(){if(!st.play)return;st.play=false;cancelAnimationFrame(raf);pb.textContent='재생';pb.setAttribute('aria-pressed','false')}
@@ -223,6 +252,6 @@ const endT=()=>{dragT=false};tsvg.addEventListener('pointerup',endT);tsvg.addEve
 
 new ResizeObserver(()=>resize()).observe(box);let tw=0;new ResizeObserver(()=>{const w=tl.clientWidth;if(w!==tw){tw=w;if(SP){timeline();profile()}}}).observe(tl);
 if(document.fonts&&document.fonts.ready)document.fonts.ready.then(()=>{if(SP){resize(true);timeline()}});
-resize();setM(st.mode);setA(st.act);refresh();
-window.VAPR_MAPUI={st,setK,get cur(){return cur},get SP(){return SP},get SA(){return SA}};
+resize();setM(st.mode);setA(st.act);setDem($('mdem').checked);refresh();if($('mview').checked)setView(true);
+window.VAPR_MAPUI={st,setK,demTarget,demDiscs,get cur(){return cur},get SP(){return SP},get SA(){return SA}};
 })();
