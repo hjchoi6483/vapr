@@ -71,6 +71,25 @@ button:focus-visible,a:focus-visible,input:focus-visible,summary:focus-visible{o
 input[type=range]{width:min(240px,100%);accent-color:var(--g);height:28px}
 .chk{display:inline-flex;align-items:center;gap:8px;font-size:14.5px;font-weight:600;min-height:40px;cursor:pointer}.chk input{width:18px;height:18px;accent-color:var(--g)}
 .only-s{display:none}
+/* 그림 1: 원래 그림 위에서 네 장면이 차례로 재생 */
+.f1s{position:relative}
+.f1o{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;will-change:transform}
+/* 차량 윤곽은 자기 층에서 transform으로만 움직인다. 상자는 두 배 크기로 그리고 scale(.5)로 되돌린다(fig1dyn.js 참고) */
+.f1car{position:absolute;left:13.8333%;top:39.3852%;width:18%;height:21.5178%;transform-origin:54.938% 80.357%;transform:scale(.5);opacity:0;pointer-events:none;will-change:transform,opacity}
+.f1car svg{display:block;width:100%;height:100%;overflow:visible}
+.f1bar{display:flex;gap:8px;align-items:stretch;margin:12px 0 0}
+.f1pp{flex:none;width:44px;padding:0;display:grid;place-items:center;color:var(--dg)}
+.f1steps{display:flex;gap:8px;list-style:none;margin:0;padding:0;flex:1}
+.f1steps li{flex:1 1 0}
+.f1steps button{display:flex;align-items:center;gap:8px;width:100%;height:100%;font:inherit;font-size:14.5px;font-weight:600;min-height:40px;padding:6px 12px;border:1px solid var(--line);border-radius:6px;background:var(--bg);color:var(--sub);cursor:pointer;position:relative;overflow:hidden;white-space:nowrap;text-align:left}
+.f1steps button b{flex:none;width:22px;height:22px;border-radius:50%;background:var(--soft);color:var(--sub);font-size:13px;line-height:22px;text-align:center}
+.f1steps button:hover{background:var(--soft)}
+.f1steps .on button{color:var(--dg);border-color:var(--dg);background:var(--tint)}
+.f1steps .on button b{background:var(--dg);color:#fff}
+.f1steps button i{position:absolute;left:0;bottom:0;height:3px;width:100%;background:var(--g);transform:scaleX(0);transform-origin:0 50%}
+.f1cap{font-size:clamp(15.5px,1.7vw,18px);font-weight:600;line-height:1.55;margin:12px 0 0;min-height:3.1em}
+@media(min-width:900px){.f1cap{min-height:1.55em}}
+@media(max-width:359px){.f1cap{min-height:4.65em}}
 /* readout strip */
 .strip{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));border-top:1.5px solid var(--ink);border-bottom:1.5px solid var(--ink);margin-top:6px}
 .strip>div{padding:10px 16px 10px 0}.strip>div+div{padding-left:16px;border-left:1px solid var(--line)}
@@ -225,7 +244,9 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
  .seg.q4 button:nth-child(3){border-left:0}.seg.q4 button:nth-child(n+3){border-top:1px solid var(--line)}
  .seg.g3{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.seg.g3 button{padding:6px 4px}
  .ctl .grow{flex:1 1 100%}input[type=range]{width:100%}.m-opt .ctl{width:100%}
- .fig{height:312px}.fig1.zoom img{width:720px;max-width:none}
+ .fig{height:312px}.fig1.zoom .f1s{width:720px}
+ .f1bar{gap:6px}.f1steps{gap:6px}.f1steps li{flex:0 0 44px}.f1steps li.on{flex:1 1 0}.f1steps button{padding:6px 10px;justify-content:center}.f1steps li.on button{justify-content:flex-start}
+ .f1steps li:not(.on) span{display:none}
  .row,.axis{grid-template-columns:76px minmax(0,1fr) 78px;font-size:14px}.row .v small{display:block}.row .nt{grid-column:1/-1}
  .step .row,.step .axis{grid-template-columns:minmax(0,1fr) 96px}.dual .row,.dual .axis{grid-template-columns:minmax(0,1fr) 88px}
  .step .row,.dual .row{row-gap:3px;padding:8px 0}.step .row .n,.dual .row .n{grid-column:1/-1}
@@ -278,7 +299,8 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 <main class="wrap">
 <p class="lede">VAPR은 연결이 끊기기 전에, 단절 중에도 필요한 시점까지 유효할 자료를 미리 골라 단말에 저장한다.</p>
 <figure>
- <div class="scroll fig1" id="fig1"><img src="assets/fig1_concept.jpg" alt="산악 경로를 이동하는 차량이 지상 중계기와 UAV 중계기를 거쳐 원격 저장소에 접근하다가, 능선에 가리고 UAV가 없는 10:00부터 10:20까지 통신이 끊기는 예시 그림" width="1800" height="1041"></div>
+ <div class="scroll fig1" id="fig1"><div class="f1s"><img src="assets/fig1_concept.jpg" alt="산악 경로를 이동하는 차량이 지상 중계기와 UAV 중계기를 거쳐 원격 저장소에 접근하다가, 능선에 가리고 UAV가 없는 10:00부터 10:20까지 통신이 끊기는 예시 그림" width="1800" height="1041"></div></div>
+ <div id="f1ui"></div>
  <figcaption><b>그림 1.</b> 통신 단절 예시 상황 (10:00–10:20은 예시 시각) <button class="plain only-s" id="zoom" style="margin-left:6px;min-height:34px;padding:2px 12px">확대</button></figcaption>
 </figure>
 
@@ -823,6 +845,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 <script src="assets/mapdata.js"></script>
 <script src="assets/geo.js"></script>
 <script src="assets/map.js"></script>
+<script src="assets/fig1dyn.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);

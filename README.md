@@ -18,4 +18,5 @@
 
 - `index.html`: 본문 (CSS와 JS 포함)
 - `assets/map.js`, `assets/geo.js`, `assets/mapdata.js`: 그림 2 지도와 가시선 계산
-- `assets/fig1_concept.jpg`: 그림 1
+- `assets/fig1_concept.jpg`: 그림 1의 바탕 그림
+- `assets/fig1dyn.js`: 그림 1 위에서 차례로 재생되는 네 장면 (연결, 단절 예측, 사전 배치, 단절 중 응답)
