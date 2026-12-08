@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>VAPR: 전술 통신 단절에 대비한 데이터 사전 적재 및 지속적 캐시 갱신</title>
-<meta name="claude:search" content="VAPR 졸업논문을 소개하는 한국어 페이지. 전술 통신 단절에 대비한 데이터 사전 적재와 지속적 캐시 갱신 기법을 설명한다. 평창 지역 표고 자료 위에서 이동 단말을 움직이며 중계기 가시선, 지형 단면, 예측 단절 구간, 계획이 예상하는 요청 범위를 보는 지도, 요청 시각을 끌어 옮기며 버전별 유효 응답을 비교하는 타임라인, 저장 용량과 전송 예산 안에서 후보를 고르는 선정 예시, 갱신 규칙 비교, 정책별 적중률과 단계별 변화, 자원 조건별 결과 차트, 선행 연구 비교와 제거 실험, 강건성, 민감도 표가 있다. 짙은 녹색 머리띠와 흰 바탕의 학술 페이지 형식.">
+<meta name="claude:search" content="VAPR 졸업논문을 소개하는 한국어 페이지. 전술 통신 단절에 대비한 데이터 사전 적재와 지속적 캐시 갱신 기법을 설명한다. 첫 그림은 가상 산악 지형 위에서 시각을 바꾸며 지상 중계기 가시선, UAV 부재로 생기는 예측 단절, 단말 캐시 사본의 유효와 만료를 함께 보여 준다. 평창 지역 표고 자료 위에서 이동 단말을 움직이며 중계기 가시선, 지형 단면, 예측 단절 구간, 계획이 예상하는 요청 범위를 보는 지도, 요청 시각을 끌어 옮기며 버전별 유효 응답을 비교하는 타임라인, 저장 용량과 전송 예산 안에서 후보를 고르는 선정 예시, 갱신 규칙 비교, 정책별 적중률과 단계별 변화, 자원 조건별 결과 차트, 선행 연구 비교와 제거 실험, 강건성, 민감도 표가 있다. 짙은 녹색 머리띠와 흰 바탕의 학술 페이지 형식.">
 <meta name="description" content="VAPR: 전술 통신 단절에 대비한 데이터 사전 적재 및 지속적 캐시 갱신. 육군사관학교 컴퓨터과학과 졸업논문 소개 페이지.">
 <meta property="og:title" content="VAPR: 전술 통신 단절에 대비한 데이터 사전 적재 및 지속적 캐시 갱신">
 <meta property="og:description" content="육군사관학교 컴퓨터과학과 졸업논문 소개 페이지. 지도와 차트를 직접 움직여 보며 읽는 논문 설명.">
@@ -212,6 +212,23 @@ dl.gl{display:grid;grid-template-columns:auto minmax(0,1fr);gap:6px 22px;margin:
 ol.ref{margin:0;padding-left:22px;font-size:14.5px;color:var(--sub)}ol.ref li{margin-bottom:4px}
 footer{border-top:1.5px solid var(--ink);padding:22px 0 34px;font-size:13.5px;color:var(--sub);margin-top:10px}footer p{margin:0 0 4px}
 footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 30px}
+/* 그림 1: 가상 지형 장면(캔버스) 위에 기호와 글(SVG), 아래에 시간축과 단면 */
+.f1-ctl{margin:0 0 6px}.f1-hint{font-size:13.5px}
+.f1box{position:relative;width:100%;height:calc((min(1120px,100vw - 2*max(4vw,16px)) - 28px)*.5529 + 80px);user-select:none;-webkit-user-select:none}
+@media(max-width:651px){.f1box{height:calc((100vw - 2*max(4vw,16px) - 12px)*.5529 + 58px)}}
+.f1box canvas{position:absolute;inset:0;width:100%;height:100%;display:block;touch-action:pan-y}
+#f1o{position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;overflow:visible}
+#f1o .lb{paint-order:stroke;stroke:#fff;stroke-width:3.5px;stroke-linejoin:round}
+.f1box noscript img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain}
+.f1h{position:absolute;left:50%;top:50%;width:46px;height:46px;margin:-23px 0 0 -23px;border-radius:50%;cursor:grab;touch-action:none;outline:none}
+.f1h.on{cursor:grabbing}.f1h:focus-visible{box-shadow:0 0 0 3px var(--g) inset}
+.f1-st{margin:8px 0 0;padding:8px 0 8px 14px;border-left:3px solid var(--g);font-size:15.5px;line-height:1.6}
+.f1-st.dn{border-left-color:var(--red)}.f1-st b{margin-right:4px}
+.f1-low{display:grid;grid-template-columns:minmax(0,1.6fr) minmax(0,1fr);gap:18px 34px;margin-top:16px;align-items:start}
+#f1t,#f1p{display:block;width:100%;height:240px}
+#f1t{touch-action:pan-y;cursor:pointer;user-select:none;-webkit-user-select:none;outline:none}
+#f1t:focus-visible{outline:3px solid var(--g);outline-offset:2px}
+@media(max-width:820px){.f1-low{grid-template-columns:minmax(0,1fr)}}
 #tip{position:fixed;z-index:9;pointer-events:none;background:var(--ink);color:#fff;font-size:13.5px;padding:6px 10px;border-radius:6px;max-width:260px;display:none}
 @media(min-width:900px){.mapgrid{grid-template-columns:minmax(0,1.12fr) minmax(0,1fr);grid-template-rows:auto minmax(0,1fr) auto auto auto auto;grid-template-areas:"map stat" "map prof" "leg over" "play play" "tl tl" "opt opt"}
  .m-over{border-top:1px solid var(--line);padding-top:2px}
@@ -225,7 +242,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
  .seg.q4 button:nth-child(3){border-left:0}.seg.q4 button:nth-child(n+3){border-top:1px solid var(--line)}
  .seg.g3{display:grid;width:100%;grid-template-columns:repeat(3,minmax(0,1fr))}.seg.g3 button{padding:6px 4px}
  .ctl .grow{flex:1 1 100%}input[type=range]{width:100%}.m-opt .ctl{width:100%}
- .fig{height:312px}.fig1.zoom img{width:720px;max-width:none}
+ .fig{height:312px}
  .row,.axis{grid-template-columns:76px minmax(0,1fr) 78px;font-size:14px}.row .v small{display:block}.row .nt{grid-column:1/-1}
  .step .row,.step .axis{grid-template-columns:minmax(0,1fr) 96px}.dual .row,.dual .axis{grid-template-columns:minmax(0,1fr) 88px}
  .step .row,.dual .row{row-gap:3px;padding:8px 0}.step .row .n,.dual .row .n{grid-column:1/-1}
@@ -277,9 +294,31 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 
 <main class="wrap">
 <p class="lede">VAPR은 연결이 끊기기 전에, 단절 중에도 필요한 시점까지 유효할 자료를 미리 골라 단말에 저장한다.</p>
-<figure>
- <div class="scroll fig1" id="fig1"><img src="assets/fig1_concept.jpg" alt="산악 경로를 이동하는 차량이 지상 중계기와 UAV 중계기를 거쳐 원격 저장소에 접근하다가, 능선에 가리고 UAV가 없는 10:00부터 10:20까지 통신이 끊기는 예시 그림" width="1800" height="1041"></div>
- <figcaption><b>그림 1.</b> 통신 단절 예시 상황 (10:00–10:20은 예시 시각) <button class="plain only-s" id="zoom" style="margin-left:6px;min-height:34px;padding:2px 12px">확대</button></figcaption>
+<figure class="f1" id="fig1">
+ <div class="ctl f1-ctl"><span class="lab">장면</span><div class="seg g4 grow" id="f1ph" role="group" aria-label="그림 1 장면 선택"><button type="button" data-p="0" aria-pressed="true"><b>09:52</b>사전 배치</button><button type="button" data-p="1" aria-pressed="false"><b>09:59</b>가시선 차단</button><button type="button" data-p="2" aria-pressed="false"><b>10:12</b>단절 중</button><button type="button" data-p="3" aria-pressed="false"><b>10:24</b>재연결</button></div><span class="sub f1-hint">단말이나 시간축을 끌어 시각 변경</span></div>
+ <div class="f1box" id="f1box">
+  <canvas id="f1c" role="img" aria-label="가상 산악 지형 위에서 단말이 출발점부터 목표까지 이동하는 장면. 왼쪽 언덕의 지상 중계기와 하늘의 UAV 중계기가 단말을 원격 저장소에 연결하고, 가운데 능선이 지상 중계기 가시선을 가리며, UAV가 일정상 자리를 비우는 10:00부터 10:20까지 통신이 끊김"></canvas>
+  <svg id="f1o" aria-hidden="true"></svg>
+  <div class="f1h" id="f1h" tabindex="0" role="slider" aria-label="단말 위치(시각). 끌거나 방향키로 경로를 따라 이동" aria-valuemin="0" aria-valuemax="50" aria-valuenow="12" aria-valuetext="09:52"></div>
+  <noscript><img src="assets/fig1_concept.jpg" alt="산악 경로를 이동하는 차량이 지상 중계기와 UAV 중계기를 거쳐 원격 저장소에 접근하다가, 능선에 가리고 UAV가 없는 10:00부터 10:20까지 통신이 끊기는 예시 그림" width="1800" height="1041"></noscript>
+ </div>
+ <p class="f1-st" id="f1st" aria-live="polite"></p>
+ <div class="f1-low">
+  <div class="f1-tl"><svg id="f1t" tabindex="0" role="slider" aria-label="그림 1 시각" aria-valuemin="0" aria-valuemax="50" aria-valuenow="12" aria-valuetext="09:52"></svg>
+   <div class="leg" aria-hidden="true">
+    <span><svg class="w" viewBox="0 0 30 20"><rect x="2" y="5" width="26" height="10" fill="#008940"/></svg>가시선·연결·유효한 사본</span>
+    <span><svg class="w" viewBox="0 0 30 20"><rect x="2" y="5" width="26" height="10" fill="#b3283a"/></svg>차단·단절</span>
+    <span><svg class="w" viewBox="0 0 30 20"><rect x="2" y="5" width="26" height="10" fill="#008940" fill-opacity=".85"/><path d="M11 5v10M20 5v10" stroke="#fff" stroke-width="1.4"/></svg>새 버전 수신</span>
+    <span><svg class="w" viewBox="0 0 30 20"><line x1="2" x2="28" y1="10" y2="10" stroke="#b3283a" stroke-width="2" stroke-dasharray="3 3"/></svg>만료된 사본</span>
+    <span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="6" fill="#fff" stroke="#56635b" stroke-width="1.4"/></svg>단절 중 요청</span>
+    <span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#008940" stroke="#fff" stroke-width="1.5"/><path d="M6.8 10l2.2 2.4 4.2-4.6" fill="none" stroke="#fff" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/></svg>캐시로 응답</span>
+    <span><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="7" fill="#b3283a" stroke="#fff" stroke-width="1.5"/><path d="M7.2 7.2l5.6 5.6m0-5.6l-5.6 5.6" stroke="#fff" stroke-width="1.8" stroke-linecap="round"/></svg>응답 못함</span>
+   </div>
+  </div>
+  <div class="f1-pr"><svg id="f1p" role="img" aria-label="지상 중계기와 현재 단말 위치 사이의 지형 단면과 가시선"></svg></div>
+ </div>
+ <figcaption><b>그림 1.</b> 예측 가능한 통신 단절과 단말 캐시의 역할 (가상 지형, 10:00–10:20은 예시 시각)</figcaption>
+ <p class="note">주: 지형은 설명용 가상 지형이고 높이를 3.5배 과장함. 지상 중계기 가시선이나 체공 중인 UAV 중계기의 가시선 가운데 하나라도 있으면 연결로 봄. 경로, 시각, 요청은 설명용 가정이고 자료별 갱신 주기와 유효기간은 실험 설정(표 5).</p>
 </figure>
 
 <section id="abstract" class="abs" style="border-top:0;padding-bottom:clamp(26px,4vw,44px)">
@@ -823,6 +862,7 @@ footer .wrap{display:flex;flex-wrap:wrap;justify-content:space-between;gap:10px 
 <script src="assets/mapdata.js"></script>
 <script src="assets/geo.js"></script>
 <script src="assets/map.js"></script>
+<script src="assets/fig1.js"></script>
 <script>
 {
 const $=id=>document.getElementById(id);
@@ -840,10 +880,6 @@ document.addEventListener('pointermove',e=>{const t=e.pointerType=='mouse'&&e.ta
  const mark=()=>{let cur=-1;secs.forEach((s,i)=>{if(s.getBoundingClientRect().top<120)cur=i});
   links.forEach((a,i)=>{if(i===cur){a.setAttribute('aria-current','true')}else a.removeAttribute('aria-current')})};
  let wait=0;addEventListener('scroll',()=>{if(!wait){wait=1;requestAnimationFrame(()=>{wait=0;mark()})}},{passive:true});mark()}
-
-/* ---------- 그림 1 확대 (좁은 화면) ---------- */
-const f1=$('fig1'),zb=$('zoom');
-zb.addEventListener('click',()=>{const z=f1.classList.toggle('zoom');zb.textContent=z?'전체 보기':'확대'});
 
 /* ---------- 2. 타임라인 (분 단위, 09:00 기준) ---------- */
 const L=10,KEEP=52,A=60,B=80,T0=48,T1=82,DEF=[61,65,68,72];
