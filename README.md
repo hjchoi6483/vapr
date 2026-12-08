@@ -1,6 +1,6 @@
 # VAPR 프로젝트 웹사이트
 
-육군사관학교 컴퓨터과학과 졸업논문 발표회 포스터의 QR 코드가 가리키는 페이지입니다.
+VAPR 논문 포스터의 QR 코드가 가리키는 페이지입니다.
 
 - 주소: https://hjchoi6483.github.io/vapr/
 - 배포: GitHub Pages, `main` 브랜치 루트(`/`)
